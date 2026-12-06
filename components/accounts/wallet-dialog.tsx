@@ -52,7 +52,7 @@ export function WalletDialog({ initial, trigger }: { initial?: WalletValue; trig
         <button
           type="button"
           onClick={show}
-          className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-neutral-300 bg-neutral-50 font-medium text-neutral-600 hover:bg-neutral-100"
+          className="flex min-h-[150px] flex-col items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-neutral-300 bg-neutral-50 font-medium text-neutral-600 hover:bg-neutral-100"
         >
           <Plus size={22} aria-hidden /> Add account
           <span className="text-xs font-normal text-neutral-500">Bank, cash, wallet or card</span>

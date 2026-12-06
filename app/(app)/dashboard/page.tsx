@@ -112,18 +112,18 @@ export default async function DashboardPage() {
   const expenseChange = change(expense, lastExpense);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Dashboard"
         subtitle={`Your money for ${format(now, "MMMM yyyy")} at a glance.`}
         actions={
-          <Link href="/transactions?new=1" className={buttonClass("primary")}>
+          <Link href="/transactions?new=1" className={buttonClass("primary", "h-9 px-3.5")}>
             + Add Transaction
           </Link>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total balance" value={money(balance)} note={`Opening ${money(opening)} + ${money(savings)} this month`} />
         <Stat
           label="Income"
@@ -140,8 +140,8 @@ export default async function DashboardPage() {
         <Stat label="Savings" value={money(savings)} note={income ? `${percent(savings, income)}% of income kept` : "Income − expenses"} />
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <Card className="flex min-w-0 flex-[2_1_480px] flex-col gap-4 p-5">
+      <div className="flex flex-wrap gap-3">
+        <Card className="flex min-w-0 flex-[2_1_480px] flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-semibold">Income vs Expense</h2>
@@ -152,67 +152,67 @@ export default async function DashboardPage() {
           <div
             role="img"
             aria-label="Bar chart of monthly income and expense for the last 6 months"
-            className="flex h-[220px] items-end justify-around border-b border-neutral-200"
+            className="flex h-[150px] items-end justify-around border-b border-neutral-200"
           >
             {months.map((m) => (
               <div key={m.key} className="flex h-full items-end gap-1" title={`${m.label}: income ${money(m.income)}, expense ${money(m.expense)}`}>
-                <div className="w-3 rounded-t bg-chart-income sm:w-5" style={{ height: `${(m.income / chartMax) * 200}px` }} />
-                <div className="w-3 rounded-t bg-chart-expense sm:w-5" style={{ height: `${(m.expense / chartMax) * 200}px` }} />
+                <div className="w-2.5 rounded-t bg-chart-income sm:w-4" style={{ height: `${Math.max(m.income ? 2 : 0, (m.income / chartMax) * 140)}px` }} />
+                <div className="w-2.5 rounded-t bg-chart-expense sm:w-4" style={{ height: `${Math.max(m.expense ? 2 : 0, (m.expense / chartMax) * 140)}px` }} />
               </div>
             ))}
           </div>
-          <div className="-mt-2 flex justify-around text-xs text-neutral-500">
+          <div className="-mt-1.5 flex justify-around text-[11px] text-neutral-500">
             {months.map((m) => (
               <span key={m.key}>{m.label}</span>
             ))}
           </div>
         </Card>
 
-        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 p-5">
+        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-4">
           <div>
             <h2 className="font-semibold">Spending by category</h2>
             <p className="text-[13px] text-neutral-500">{format(now, "MMMM yyyy")}</p>
           </div>
-          <div className="flex justify-center">
-            <div className="flex h-40 w-40 items-center justify-center rounded-full" style={{ background: gradient }}>
-              <div className="flex h-[104px] w-[104px] flex-col items-center justify-center rounded-full bg-white">
-                <span className="text-lg font-bold">{money(expense)}</span>
-                <span className="text-xs text-neutral-500">spent</span>
+          <div className="flex items-center gap-4">
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full" style={{ background: gradient }}>
+              <div className="flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full bg-white">
+                <span className="text-sm font-bold">{money(expense)}</span>
+                <span className="text-[10px] text-neutral-500">spent</span>
               </div>
             </div>
-          </div>
           {top.length === 0 ? (
-            <p className="text-center text-sm text-neutral-500">No spending this month yet.</p>
+            <p className="flex-1 text-sm text-neutral-500">No spending this month yet.</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
               {top.map((s) => (
                 <li key={s.name} className="flex items-center gap-2 text-[13px]">
-                  <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: s.color }} />
-                  <span className="flex-1">{s.name}</span>
-                  <span className="text-neutral-500">{percent(s.value, expense)}%</span>
-                  <span className="min-w-16 text-right font-medium">{money(s.value)}</span>
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: s.color }} />
+                  <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                  <span className="text-xs text-neutral-500">{percent(s.value, expense)}%</span>
+                  <span className="min-w-14 text-right font-medium">{money(s.value)}</span>
                 </li>
               ))}
             </ul>
           )}
+          </div>
         </Card>
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-3">
         <Card className="flex min-w-0 flex-[2_1_480px] flex-col">
-          <div className="flex items-center justify-between px-5 py-4">
+          <div className="flex items-center justify-between px-4 py-3">
             <h2 className="font-semibold">Recent transactions</h2>
             <Link href="/transactions" className="text-[13px] font-medium text-primary hover:underline">
               View all
             </Link>
           </div>
           {recent.length === 0 ? (
-            <p className="px-5 pb-8 text-sm text-neutral-500">Nothing yet. Add your first transaction to get started.</p>
+            <p className="px-4 pb-6 text-sm text-neutral-500">Nothing yet. Add your first transaction to get started.</p>
           ) : (
             <ul>
               {recent.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 border-t border-neutral-100 px-5 py-3">
-                  <CategoryIcon icon={t.category.icon} color={t.category.color} />
+                <li key={t.id} className="flex items-center gap-3 border-t border-neutral-100 px-4 py-2">
+                  <CategoryIcon icon={t.category.icon} color={t.category.color} size={30} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{t.note || t.category.name}</div>
                     <div className="text-xs text-neutral-500">
@@ -228,7 +228,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 p-5">
+        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Budgets</h2>
             <Link href="/budgets" className="text-[13px] font-medium text-primary hover:underline">
@@ -266,10 +266,10 @@ export default async function DashboardPage() {
 
 function Stat({ label, value, note, valueClass }: { label: string; value: string; note: string; valueClass?: string }) {
   return (
-    <Card className="flex flex-col gap-1.5 p-4 md:p-5">
-      <span className="text-[13px] text-neutral-600 md:text-sm">{label}</span>
-      <span className={cn("text-xl font-bold tracking-tight md:text-[28px]", valueClass)}>{value}</span>
-      <span className="text-xs text-neutral-500 md:text-[13px]">{note}</span>
+    <Card className="flex flex-col gap-0.5 px-3.5 py-3 md:px-4">
+      <span className="text-xs text-neutral-600 md:text-[13px]">{label}</span>
+      <span className={cn("text-lg font-bold tracking-tight md:text-[22px]", valueClass)}>{value}</span>
+      <span className="truncate text-[11px] text-neutral-500 md:text-xs">{note}</span>
     </Card>
   );
 }

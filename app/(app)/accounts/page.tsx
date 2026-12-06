@@ -53,7 +53,7 @@ export default async function AccountsPage() {
   const transferWallets = list.map((w) => ({ id: w.id, name: w.name, balance: w.balance, balanceText: signed(w.balance) }));
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Accounts"
         subtitle="Where your money is kept, and how much is in each place."
@@ -65,26 +65,26 @@ export default async function AccountsPage() {
         }
       />
 
-      <Card className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-sm text-neutral-600">Total balance · all accounts</div>
-            <div className="mt-1 text-[30px] font-bold tracking-tight md:text-[34px]">{signed(total)}</div>
+            <div className="mt-0.5 text-2xl font-bold tracking-tight md:text-[26px]">{signed(total)}</div>
           </div>
           <div className="flex gap-6">
             <div>
               <div className="text-xs text-neutral-500">You have</div>
-              <div className="text-lg font-bold text-income">{money(have)}</div>
+              <div className="text-base font-bold text-income">{money(have)}</div>
             </div>
             <div>
               <div className="text-xs text-neutral-500">You owe</div>
-              <div className="text-lg font-bold text-expense">{money(owe)}</div>
+              <div className="text-base font-bold text-expense">{money(owe)}</div>
             </div>
           </div>
         </div>
         {have > 0 && (
           <>
-            <div role="img" aria-label="Share of money in each account" className="flex h-3.5 gap-0.5 overflow-hidden rounded-full">
+            <div role="img" aria-label="Share of money in each account" className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
               {positive.map((w) => (
                 <div key={w.id} style={{ width: `${(w.balance / have) * 100}%`, backgroundColor: TYPE_META[w.type].color }} />
               ))}
@@ -107,7 +107,7 @@ export default async function AccountsPage() {
         )}
       </Card>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
         {list.map((w) => {
           const meta = TYPE_META[w.type];
           const Icon = meta.icon;
@@ -116,16 +116,16 @@ export default async function AccountsPage() {
             <div
               key={w.id}
               className={cn(
-                "flex min-h-[200px] flex-col gap-3.5 rounded-[14px] p-[18px]",
+                "flex min-h-[150px] flex-col gap-2 rounded-[14px] p-4",
                 main ? "bg-primary text-white" : "border border-neutral-200 bg-white",
               )}
             >
               <div className="flex items-start justify-between">
                 <span
-                  className="flex h-10 w-10 items-center justify-center rounded-[10px]"
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px]"
                   style={main ? { background: "rgba(255,255,255,0.16)" } : { color: meta.color, backgroundColor: `color-mix(in srgb, ${meta.color} 14%, white)` }}
                 >
-                  <Icon size={20} aria-hidden />
+                  <Icon size={18} aria-hidden />
                 </span>
                 <div className="flex items-center gap-1">
                   <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", main ? "bg-white/20" : "bg-neutral-100 text-neutral-600")}>
@@ -151,24 +151,24 @@ export default async function AccountsPage() {
                   {w.last4 ? ` · •••• ${w.last4}` : ""}
                 </div>
               </div>
-              <div className={cn("mt-auto text-[28px] font-bold tracking-tight", !main && w.balance < 0 && "text-expense")}>{signed(w.balance)}</div>
+              <div className={cn("mt-auto text-[22px] font-bold tracking-tight", !main && w.balance < 0 && "text-expense")}>{signed(w.balance)}</div>
               {!main && (
-                <form action={makeDefaultWallet} className="border-t border-neutral-100 pt-2.5">
+                <form action={makeDefaultWallet} className="border-t border-neutral-100 pt-2">
                   <input type="hidden" name="id" value={w.id} />
                   <button type="submit" className="text-xs font-medium text-primary hover:underline">
                     Make main account
                   </button>
                 </form>
               )}
-              {main && <div className="border-t border-white/20 pt-2.5 text-xs text-white/80">New transactions use this account first</div>}
+              {main && <div className="border-t border-white/20 pt-2 text-xs text-white/80">New transactions use this account first</div>}
             </div>
           );
         })}
         <WalletDialog trigger="card" />
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <Card className="flex min-w-0 flex-[2_1_440px] flex-col p-5">
+      <div className="flex flex-wrap gap-3">
+        <Card className="flex min-w-0 flex-[2_1_440px] flex-col p-4">
           <div className="mb-2 flex items-center justify-between">
             <div>
               <h2 className="font-semibold">Recent transfers</h2>
@@ -179,7 +179,7 @@ export default async function AccountsPage() {
             <p className="py-6 text-sm text-neutral-500">No transfers yet. Use &quot;Transfer money&quot; for things like ATM withdrawals or paying a card bill.</p>
           ) : (
             transfers.map((t) => (
-              <div key={t.id} className="flex items-center gap-3 border-t border-neutral-100 py-3">
+              <div key={t.id} className="flex items-center gap-3 border-t border-neutral-100 py-2">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-neutral-100 text-neutral-600">
                   <ArrowLeftRight size={16} aria-hidden />
                 </span>
@@ -206,7 +206,7 @@ export default async function AccountsPage() {
         </Card>
 
         {cards.length > 0 && (
-          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3">
             {cards.map((c) => {
               const used = Math.max(0, -c.balance);
               const limit = c.creditLimit ? toNumber(c.creditLimit) : 0;
@@ -214,7 +214,7 @@ export default async function AccountsPage() {
               const due = c.dueDay ? nextDueDate(c.dueDay, now) : null;
               const daysToDue = due ? differenceInCalendarDays(due, now) : null;
               return (
-                <Card key={c.id} className="flex flex-col gap-3.5 p-5">
+                <Card key={c.id} className="flex flex-col gap-3 p-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-semibold">{c.name}</h2>
                     {c.last4 && <span className="text-xs text-neutral-500">•••• {c.last4}</span>}
