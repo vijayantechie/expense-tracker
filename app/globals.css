@@ -53,3 +53,13 @@
     --spacing: 0.22rem;
   }
 }
+
+/* App lock: hide the app until the PIN / fingerprint screen is passed */
+html[data-locked] .app-content {
+  visibility: hidden;
+}
+@keyframes lockshake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}

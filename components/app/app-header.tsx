@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronDown, LogOut, Menu, X } from "lucide-react";
+import { Bell, ChevronDown, Lock, LogOut, Menu, X } from "lucide-react";
+import { readLock } from "@/lib/app-lock";
 import { markAllNotificationsRead } from "@/actions/notifications";
 import { signOutAction } from "@/actions/auth";
 import { Logo } from "@/components/logo";
 import { NavLinks } from "./nav";
 
-type User = { name: string | null; email: string };
+type User = { id: string; name: string | null; email: string };
 type Note = { id: string; text: string; read: boolean; ago: string };
 
 function initials(name: string | null, email: string) {
@@ -26,6 +27,15 @@ export function AppHeader({ user, unread = 0, notifications = [] }: { user: User
   const [bellOpen, setBellOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
+  const [lockOn, setLockOn] = useState(false);
+
+  // Show "Lock app" in the account menu only when the app lock is set up on this device
+  useEffect(() => {
+    const update = () => setLockOn(Boolean(readLock(user.id)));
+    update();
+    window.addEventListener("app-lock:changed", update);
+    return () => window.removeEventListener("app-lock:changed", update);
+  }, [user.id]);
   const pathname = usePathname();
 
   // Close menus when the page changes
@@ -126,6 +136,18 @@ export function AppHeader({ user, unread = 0, notifications = [] }: { user: User
           </button>
           {accountOpen && (
             <div className="absolute right-0 mt-2 w-56 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-lg">
+              {lockOn && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountOpen(false);
+                    window.dispatchEvent(new Event("app-lock:lock"));
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100"
+                >
+                  <Lock size={16} aria-hidden /> Lock app
+                </button>
+              )}
               <form action={signOutAction}>
                 <button
                   type="submit"

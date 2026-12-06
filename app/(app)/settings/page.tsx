@@ -14,6 +14,7 @@ import {
   PreferencesForm,
   ProfileForm,
 } from "@/components/settings/forms";
+import { AppLockSettings } from "@/components/app-lock/app-lock-settings";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -67,6 +68,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           )}
           {tab === "security" && (
             <>
+              <AppLockSettings userId={user.id} email={user.email} />
               <PasswordForm hasPassword={Boolean(user.password)} />
               <Card className="flex flex-wrap items-center gap-4 p-6">
                 <div className="min-w-[220px] flex-1">
