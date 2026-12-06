@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: lab(24 54.13 -49.44);
+  --color-primary-foreground: #ffffff;
+  --color-income: #15803d;
+  --color-expense: #dc2626;
+  --color-chart-income: #0d9488;
+  --color-chart-expense: #f97316;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-neutral-950 antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Print / Save as PDF: hide app chrome, keep colours, avoid splitting cards */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  section {
+    break-inside: avoid;
+  }
+}
+
+/*
+ * Compact layout on tablets and desktops (768px and wider).
+ * Tailwind sizes are based on rem and --spacing, so these two values tighten every screen at once:
+ * smaller text (15px instead of 16px) and about 15% less padding, gaps and row/button height.
+ * Phones keep the normal size so buttons stay easy to tap.
+ */
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+  :root {
+    --spacing: 0.22rem;
+  }
+}
