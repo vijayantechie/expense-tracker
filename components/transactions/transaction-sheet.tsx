@@ -268,8 +268,12 @@ export function TransactionSheet({
                 />
               </Field>
 
-              <div className="mt-auto flex flex-wrap gap-2.5 pt-2">
-                <Button type="button" variant="outline" onClick={close} className="h-11">
+              {/* Big Save on top, then Cancel and "Save & add another" side by side (fits narrow phones) */}
+              <div className="mt-auto grid grid-cols-2 gap-2.5 pt-2">
+                <Button type="submit" name="intent" value="save" disabled={pending} className="col-span-2 h-12 text-[15px] font-semibold">
+                  {pending ? "Saving…" : isEdit ? "Save changes" : "Save"}
+                </Button>
+                <Button type="button" variant="outline" onClick={close} className={cn("h-11", isEdit && "col-span-2")}>
                   Cancel
                 </Button>
                 {!isEdit && (
@@ -278,14 +282,13 @@ export function TransactionSheet({
                     name="intent"
                     value="another"
                     disabled={pending}
-                    className={buttonClass("outline", "h-11 flex-1 border-[1.5px] border-primary font-semibold text-primary")}
+                    className={buttonClass("outline", "h-11 gap-1.5 border-[1.5px] border-primary px-2 font-semibold whitespace-nowrap text-primary")}
                   >
-                    <Plus size={16} aria-hidden /> Save &amp; add another
+                    <Plus size={16} aria-hidden />
+                    <span className="min-[400px]:hidden">Add another</span>
+                    <span className="hidden min-[400px]:inline">Save &amp; add another</span>
                   </button>
                 )}
-                <Button type="submit" name="intent" value="save" disabled={pending} className="h-11 flex-1 font-semibold">
-                  {pending ? "Saving…" : isEdit ? "Save changes" : "Save"}
-                </Button>
               </div>
             </form>
           </div>

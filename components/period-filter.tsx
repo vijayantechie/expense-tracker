@@ -31,35 +31,41 @@ export function PeriodFilter({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div role="group" aria-label="Time period" className="flex flex-wrap gap-0.5 rounded-[10px] bg-neutral-100 p-1">
+      {/* Phones: 4 equal buttons with short labels on one line. Wider screens: full labels. */}
+      <div
+        role="group"
+        aria-label="Time period"
+        className="grid w-full grid-cols-4 gap-0.5 rounded-[10px] bg-neutral-100 p-1 sm:flex sm:w-auto"
+      >
         {PERIODS.map((p) => (
           <Link
             key={p.value}
             href={href(p.value)}
             aria-current={period === p.value ? "true" : undefined}
             className={cn(
-              "flex h-9 items-center rounded-[7px] px-4 text-sm font-medium",
+              "flex h-9 items-center justify-center rounded-[7px] px-2 text-[13px] font-medium whitespace-nowrap sm:px-4 sm:text-sm",
               period === p.value ? "bg-primary text-white" : "text-neutral-600 hover:text-neutral-900",
             )}
           >
-            {p.label}
+            <span className="sm:hidden">{p.short}</span>
+            <span className="hidden sm:inline">{p.label}</span>
           </Link>
         ))}
       </div>
 
       {period === "custom" ? (
-        <form method="get" action={basePath} className="flex flex-wrap items-end gap-2.5">
+        <form method="get" action={basePath} className="grid w-full grid-cols-2 items-end gap-2.5 sm:flex sm:w-auto">
           {Object.entries(keep).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
           <input type="hidden" name="period" value="custom" />
           <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
             From
-            <input type="date" name="from" defaultValue={from} className="h-9 rounded-lg border border-neutral-300 px-2.5 text-sm" />
+            <input type="date" name="from" defaultValue={from} className="h-10 w-full rounded-lg border border-neutral-300 px-2.5 text-sm sm:h-9" />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
             To
-            <input type="date" name="to" defaultValue={to} className="h-9 rounded-lg border border-neutral-300 px-2.5 text-sm" />
+            <input type="date" name="to" defaultValue={to} className="h-10 w-full rounded-lg border border-neutral-300 px-2.5 text-sm sm:h-9" />
           </label>
-          <button type="submit" className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-white">
+          <button type="submit" className="col-span-2 h-10 rounded-lg bg-primary px-4 text-sm font-medium text-white sm:h-9">
             Apply
           </button>
         </form>

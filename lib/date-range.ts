@@ -15,11 +15,11 @@ import {
 
 export type Period = "week" | "month" | "year" | "custom";
 
-export const PERIODS: { value: Period; label: string }[] = [
-  { value: "week", label: "This Week" },
-  { value: "month", label: "This Month" },
-  { value: "year", label: "This Year" },
-  { value: "custom", label: "Custom" },
+export const PERIODS: { value: Period; label: string; short: string }[] = [
+  { value: "week", label: "This Week", short: "Week" },
+  { value: "month", label: "This Month", short: "Month" },
+  { value: "year", label: "This Year", short: "Year" },
+  { value: "custom", label: "Custom", short: "Custom" },
 ];
 
 export function parsePeriod(value: string | undefined): Period {
