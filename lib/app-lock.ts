@@ -25,9 +25,12 @@ const k = {
   fails: (u: string) => `et-lock-fails:${u}`,
 };
 
+// Byte arrays are typed as Uint8Array<ArrayBuffer>: Web Crypto and WebAuthn only accept that kind (TypeScript 5.7+).
+type Bytes = Uint8Array<ArrayBuffer>;
 const b64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+const unb64 = (s: string): Bytes => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const random = (n: number): Bytes => crypto.getRandomValues(new Uint8Array(n));
+const utf8 = (s: string): Bytes => new Uint8Array(new TextEncoder().encode(s));
 
 export function readLock(userId: string): LockData | null {
   try {
@@ -48,8 +51,8 @@ export function updateLock(userId: string, patch: Partial<LockData>) {
   if (d) writeLock(userId, { ...d, ...patch });
 }
 
-async function derive(pin: string, salt: Uint8Array, iterations: number) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+async function derive(pin: string, salt: Bytes, iterations: number) {
+  const key = await crypto.subtle.importKey("raw", utf8(pin), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256);
   return b64(bits);
 }
@@ -127,7 +130,7 @@ export async function registerBiometric(userId: string, email: string) {
     publicKey: {
       challenge: random(32),
       rp: { name: "Expense Tracker", id: location.hostname },
-      user: { id: new TextEncoder().encode(userId).slice(0, 64), name: email, displayName: email },
+      user: { id: utf8(userId).slice(0, 64), name: email, displayName: email },
       pubKeyCredParams: [
         { type: "public-key", alg: -7 }, // ES256
         { type: "public-key", alg: -257 }, // RS256
