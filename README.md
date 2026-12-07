@@ -15,6 +15,7 @@ Next.js 15 · PostgreSQL · Prisma · Auth.js v5 · Tailwind CSS v4 · deployed 
 | **Reports** | Any period, totals vs the previous period, chart by day / week / month / quarter, category table, insights, **CSV export**, **Print / Save as PDF** |
 | **Recurring** | Salary, rent, bills, subscriptions; calendar; next 30 days; pause / resume; auto-add or remind; daily cron job |
 | **Accounts** | Bank, cash, wallet, credit card balances; transfers between accounts; card limit and bill due date |
+| **SMS import** | Bank SMS forwarded automatically from Android (MacroDroid) or pasted; review list shows **Missing → Add** and **Already recorded → Merge**; learns merchant categories |
 | **Settings** | Profile, currency and number format, week start, notification switches, change password, export all, import CSV, delete account |
 
 Also: in-app notifications (budget alerts, large expenses, bill reminders), loading skeletons, an error screen, a 404 page and unit tests.
@@ -122,3 +123,17 @@ tests/             Vitest unit tests
 - Dates are saved at 12:00 UTC, so a transaction never jumps a day because of time zones.
 - **Recurring:** each due date is "claimed" by moving `nextDate` forward with a check on its old value,
   so the cron job and a page visit at the same moment can't add the same item twice.
+
+## SMS import (Android)
+
+1. In the app: **SMS import → Create my private link**, and copy it (it's shown once).
+2. On your phone, install **MacroDroid** (free). New macro:
+   - **Trigger:** SMS Received → any number → message contains `debited` (add more triggers for `credited`, `spent`, `sent`).
+   - **Action:** HTTP Request → `POST` → URL = your private link → content type `text/plain` → body = magic text *SMS message*.
+3. New bank SMS appear under **SMS import → To review**:
+   - **Missing** → pick category and account → **Add** (or **Add all missing**)
+   - **Already recorded** (same amount and type, within ±2 days) → **Merge** links them, no duplicate
+4. Only messages that look like a completed bank debit/credit are stored. OTPs, reminders, requests and failed payments are ignored.
+
+The endpoint is `POST /api/sms` with the key as `?key=…` or `Authorization: Bearer …`; the body can be plain text, JSON `{"message": "..."}` or a form.
+Set `APP_TIME_ZONE` (default `Asia/Kolkata`) to control "today" for SMS without a date.

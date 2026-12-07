@@ -8,6 +8,7 @@ import {
   Landmark,
   LayoutGrid,
   LayoutDashboard,
+  MessageSquareText,
   PieChart,
   Plus,
   Repeat,
@@ -24,6 +25,7 @@ export const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/recurring", label: "Recurring", icon: Repeat },
   { href: "/accounts", label: "Accounts", icon: Landmark },
+  { href: "/sms", label: "SMS import", icon: MessageSquareText },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

@@ -31,6 +31,13 @@ enum RecurringMode {
   REMIND
 }
 
+enum SmsStatus {
+  PENDING // waiting for review
+  MATCHED // merged into a transaction that already existed
+  ADDED // added as a new transaction
+  IGNORED
+}
+
 // ---------- Users & Auth.js tables ----------
 
 model User {
@@ -53,6 +60,9 @@ model User {
   notifyLarge       Boolean @default(true)
   largeExpenseLimit Decimal @default(5000) @db.Decimal(12, 2)
 
+  // SMS import: hash of the private key used by the forwarding app (the key itself is never stored)
+  smsKeyHash String? @unique
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -65,6 +75,8 @@ model User {
   transfers     Transfer[]
   recurrings    Recurring[]
   notifications Notification[]
+  smsImports    SmsImport[]
+  merchantRules MerchantRule[]
 }
 
 // OAuth accounts (used by Auth.js for Google sign-in). Money accounts are "Wallet".
@@ -117,9 +129,10 @@ model Category {
   createdAt DateTime @default(now())
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
-  budget       Budget?
-  recurrings   Recurring[]
+  transactions  Transaction[]
+  budget        Budget?
+  recurrings    Recurring[]
+  merchantRules MerchantRule[]
 
   @@unique([userId, name, type])
 }
@@ -165,6 +178,7 @@ model Transaction {
   category  Category   @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   wallet    Wallet?    @relation(fields: [walletId], references: [id], onDelete: SetNull)
   recurring Recurring? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  smsImports SmsImport[]
 
   @@index([userId, date])
   @@index([userId, categoryId])
@@ -240,4 +254,43 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
+}
+
+// A bank SMS that was forwarded or pasted, waiting for review (Add / Merge / Ignore).
+// Only messages that look like a finished debit or credit are stored; OTPs and others never are.
+model SmsImport {
+  id            String    @id @default(cuid())
+  userId        String
+  rawHash       String // stops the same SMS being imported twice
+  raw           String    @db.Text
+  sender        String?
+  type          TxnType
+  amount        Decimal   @db.Decimal(12, 2)
+  date          DateTime
+  merchant      String?
+  last4         String?
+  refNo         String?
+  status        SmsStatus @default(PENDING)
+  matchId       String? // existing transaction that looks like the same one
+  transactionId String? // transaction it was added as, or merged into
+  createdAt     DateTime  @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, rawHash])
+  @@index([userId, status])
+}
+
+// Remembers "SWIGGY → Food" so the next SMS from the same merchant gets the right category.
+model MerchantRule {
+  id         String @id @default(cuid())
+  userId     String
+  keyword    String
+  categoryId String
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, keyword])
 }
