@@ -63,3 +63,26 @@ html[data-locked] .app-content {
   20%, 60% { transform: translateX(-8px); }
   40%, 80% { transform: translateX(8px); }
 }
+
+/* Desktop sidebar collapsed to icons (toggle in the header, or Ctrl+B) */
+@media (min-width: 768px) {
+  [data-sidebar="collapsed"] .sidebar-aside {
+    width: 64px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  [data-sidebar="collapsed"] .sidebar-aside .sidebar-label {
+    display: none;
+  }
+  [data-sidebar="collapsed"] .sidebar-aside .sidebar-logo {
+    padding-left: 0;
+    padding-right: 0;
+    display: flex;
+    justify-content: center;
+  }
+  [data-sidebar="collapsed"] .sidebar-aside .sidebar-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

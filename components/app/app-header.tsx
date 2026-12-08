@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronDown, Lock, LogOut, Menu, X } from "lucide-react";
+import { Bell, ChevronDown, Lock, LogOut, Menu, PanelLeft, X } from "lucide-react";
 import { readLock } from "@/lib/app-lock";
 import { markAllNotificationsRead } from "@/actions/notifications";
 import { signOutAction } from "@/actions/auth";
@@ -28,6 +28,28 @@ export function AppHeader({ user, unread = 0, notifications = [] }: { user: User
   const accountRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
   const [lockOn, setLockOn] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // Desktop sidebar: collapse to icons / expand. Ctrl+B (⌘+B on Mac) does the same.
+  const toggleSidebar = () => {
+    const shell = document.getElementById("app-shell");
+    if (!shell) return;
+    const next = shell.dataset.sidebar === "collapsed" ? "expanded" : "collapsed";
+    shell.dataset.sidebar = next;
+    document.cookie = `sidebar=${next}; path=/; max-age=31536000; samesite=lax`;
+    setCollapsed(next === "collapsed");
+  };
+  useEffect(() => {
+    setCollapsed(document.getElementById("app-shell")?.dataset.sidebar === "collapsed");
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "b" && (e.ctrlKey || e.metaKey) && !e.altKey && window.innerWidth >= 768) {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Show "Lock app" in the account menu only when the app lock is set up on this device
   useEffect(() => {
@@ -59,6 +81,16 @@ export function AppHeader({ user, unread = 0, notifications = [] }: { user: User
   return (
     <>
       <header className="print:hidden sticky top-0 z-20 flex items-center gap-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur md:px-6">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl+B)`}
+          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 hover:bg-neutral-50 md:flex"
+        >
+          <PanelLeft size={16} aria-hidden />
+        </button>
         <button
           type="button"
           onClick={() => setMenuOpen(true)}

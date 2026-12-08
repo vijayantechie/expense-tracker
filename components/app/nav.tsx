@@ -39,20 +39,21 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const isActive = useIsActive();
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
-      <span className="px-2 py-1 text-xs font-medium text-neutral-500">Overview</span>
+      <span className="sidebar-label px-2 py-1 text-xs font-medium text-neutral-500">Overview</span>
       {NAV.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           onClick={onNavigate}
           aria-current={isActive(href) ? "page" : undefined}
+          title={label}
           className={cn(
-            "flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm",
+            "sidebar-item flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm whitespace-nowrap",
             isActive(href) ? "bg-neutral-200/70 font-medium text-neutral-950" : "text-neutral-600 hover:bg-neutral-100",
           )}
         >
-          <Icon size={16} aria-hidden />
-          {label}
+          <Icon size={16} className="shrink-0" aria-hidden />
+          <span className="sidebar-label">{label}</span>
         </Link>
       ))}
     </nav>

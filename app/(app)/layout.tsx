@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Plus } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,8 @@ import { lockBootScript } from "@/lib/app-lock";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  // Desktop sidebar: expanded or collapsed to icons (remembered in a cookie, so the page never jumps on load)
+  const collapsed = (await cookies()).get("sidebar")?.value === "collapsed";
   // Add any recurring items that became due since the last visit (the daily cron does this too).
   await processDueRecurring(user.id).catch(() => undefined);
   const notifications = await prisma.notification.findMany({
@@ -27,13 +30,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Hides the app before it paints when the app lock should be shown */}
       <script dangerouslySetInnerHTML={{ __html: lockBootScript(user.id) }} />
       <LockGate userId={user.id}>
-        <div className="flex min-h-screen">
-          <aside className="sticky top-0 hidden print:hidden h-screen w-60 shrink-0 flex-col gap-5 border-r border-neutral-200 bg-neutral-50 px-3 py-4 md:flex">
-            <div className="px-2">
+        <div id="app-shell" data-sidebar={collapsed ? "collapsed" : "expanded"} className="flex min-h-screen">
+          <aside className="sidebar-aside sticky top-0 hidden print:hidden h-screen w-60 shrink-0 flex-col gap-5 overflow-hidden border-r border-neutral-200 bg-neutral-50 px-3 py-4 transition-[width,padding] duration-200 md:flex">
+            <div className="sidebar-logo px-2">
               <Logo subtitle="Personal finance" />
             </div>
-            <Link href="/transactions?new=1" className={buttonClass("primary", "h-11 w-full")}>
-              <Plus size={16} aria-hidden /> Add Transaction
+            <Link href="/transactions?new=1" title="Add Transaction" className={buttonClass("primary", "sidebar-item h-11 w-full")}>
+              <Plus size={16} className="shrink-0" aria-hidden /> <span className="sidebar-label">Add Transaction</span>
             </Link>
             <NavLinks />
           </aside>
