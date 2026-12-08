@@ -9,7 +9,7 @@ type Toast = { id: number; message: string; kind: Kind };
 
 const EVENT = "app-toast";
 
-/** Show a short message at the bottom of the screen. Usable from any client component. */
+/** Show a short message at the top right of the screen. Usable from any client component. */
 export function toast(message: string, kind: Kind = "success") {
   window.dispatchEvent(new CustomEvent<Omit<Toast, "id">>(EVENT, { detail: { message, kind } }));
 }
@@ -33,7 +33,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:right-6 md:bottom-6 md:items-end print:hidden"
+      className="pointer-events-none fixed top-3 right-3 left-3 z-[70] flex flex-col items-end gap-2 sm:left-auto md:top-5 md:right-6 print:hidden"
     >
       {toasts.map((t) => (
         <div

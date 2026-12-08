@@ -87,8 +87,8 @@ html[data-locked] .app-content {
   }
 }
 
-/* Toast messages slide up a little when they appear */
+/* Toast messages slide down a little when they appear */
 @keyframes toastin {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }

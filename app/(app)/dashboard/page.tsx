@@ -20,9 +20,8 @@ export default async function DashboardPage() {
   const monthEnd = endOfMonth(now);
   const lastStart = startOfMonth(subMonths(now, 1));
   const lastEnd = endOfMonth(subMonths(now, 1));
-  const sixStart = startOfMonth(subMonths(now, 5));
 
-  const [allTime, thisMonth, lastMonth, history, byCategory, recent, budgets] = await Promise.all([
+  const [allTime, thisMonth, lastMonth, byCategory, recent, budgets] = await Promise.all([
     prisma.transaction.groupBy({ by: ["type"], where: { userId: user.id }, _sum: { amount: true } }),
     prisma.transaction.groupBy({
       by: ["type"],
@@ -33,10 +32,6 @@ export default async function DashboardPage() {
       by: ["type"],
       where: { userId: user.id, date: { gte: lastStart, lte: lastEnd }, category: { isSystem: false } },
       _sum: { amount: true },
-    }),
-    prisma.transaction.findMany({
-      where: { userId: user.id, date: { gte: sixStart, lte: monthEnd }, category: { isSystem: false } },
-      select: { type: true, amount: true, date: true },
     }),
     prisma.transaction.groupBy({
       by: ["categoryId"],
@@ -64,17 +59,6 @@ export default async function DashboardPage() {
   const lastIncome = sum(lastMonth, "INCOME");
   const lastExpense = sum(lastMonth, "EXPENSE");
   const change = (now: number, before: number) => (before ? Math.round(((now - before) / before) * 100) : null);
-
-  // 6-month chart buckets
-  const months = Array.from({ length: 6 }, (_, i) => {
-    const d = subMonths(now, 5 - i);
-    return { key: format(d, "yyyy-MM"), label: format(d, "MMM"), income: 0, expense: 0 };
-  });
-  for (const t of history) {
-    const m = months.find((x) => x.key === format(t.date, "yyyy-MM"));
-    if (m) m[t.type === "INCOME" ? "income" : "expense"] += toNumber(t.amount);
-  }
-  const chartMax = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
 
   // Category donut (top 5 + "Other")
   const catIds = byCategory.map((c) => c.categoryId);
@@ -140,35 +124,9 @@ export default async function DashboardPage() {
         <Stat label="Savings" value={money(savings)} note={income ? `${percent(savings, income)}% of income kept` : "Income − expenses"} />
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Card className="flex min-w-0 flex-[2_1_480px] flex-col gap-3 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-semibold">Income vs Expense</h2>
-              <p className="text-[13px] text-neutral-500">Last 6 months</p>
-            </div>
-            <Legend />
-          </div>
-          <div
-            role="img"
-            aria-label="Bar chart of monthly income and expense for the last 6 months"
-            className="flex h-[150px] items-end justify-around border-b border-neutral-200"
-          >
-            {months.map((m) => (
-              <div key={m.key} className="flex h-full items-end gap-1" title={`${m.label}: income ${money(m.income)}, expense ${money(m.expense)}`}>
-                <div className="w-2.5 rounded-t bg-chart-income sm:w-4" style={{ height: `${Math.max(m.income ? 2 : 0, (m.income / chartMax) * 140)}px` }} />
-                <div className="w-2.5 rounded-t bg-chart-expense sm:w-4" style={{ height: `${Math.max(m.expense ? 2 : 0, (m.expense / chartMax) * 140)}px` }} />
-              </div>
-            ))}
-          </div>
-          <div className="-mt-1.5 flex justify-around text-[11px] text-neutral-500">
-            {months.map((m) => (
-              <span key={m.key}>{m.label}</span>
-            ))}
-          </div>
-        </Card>
-
-        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-4">
+      {/* Phone: spending, recent, budgets. Desktop: recent on the left, spending and budgets stacked on the right. */}
+      <div className="grid gap-3 lg:grid-cols-3">
+        <Card className="flex min-w-0 flex-col gap-3 p-4 lg:col-start-3 lg:row-start-1">
           <div>
             <h2 className="font-semibold">Spending by category</h2>
             <p className="text-[13px] text-neutral-500">{format(now, "MMMM yyyy")}</p>
@@ -196,10 +154,8 @@ export default async function DashboardPage() {
           )}
           </div>
         </Card>
-      </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Card className="flex min-w-0 flex-[2_1_480px] flex-col">
+        <Card className="flex min-w-0 flex-col lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="flex items-center justify-between px-4 py-3">
             <h2 className="font-semibold">Recent transactions</h2>
             <Link href="/transactions" className="text-[13px] font-medium text-primary hover:underline">
@@ -228,7 +184,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-4">
+        <Card className="flex min-w-0 flex-col gap-3 p-4 lg:col-start-3 lg:row-start-2">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Budgets</h2>
             <Link href="/budgets" className="text-[13px] font-medium text-primary hover:underline">
@@ -274,15 +230,3 @@ function Stat({ label, value, note, valueClass }: { label: string; value: string
   );
 }
 
-function Legend() {
-  return (
-    <div className="flex gap-4 text-[13px] text-neutral-600">
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[3px] bg-chart-income" /> Income
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[3px] bg-chart-expense" /> Expense
-      </span>
-    </div>
-  );
-}
