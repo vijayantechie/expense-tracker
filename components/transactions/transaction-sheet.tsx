@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CircleCheck, Pencil, Plus, X } from "lucide-react";
 import { saveTransaction } from "@/actions/transactions";
 import { Button, Field, Select, buttonClass, cn } from "@/components/ui";
+import { TypeToggle } from "@/components/type-toggle";
+import { toast } from "@/components/toast";
 
 export type CategoryOption = { id: string; name: string; type: "INCOME" | "EXPENSE" };
 export type WalletOption = { id: string; name: string; isDefault: boolean };
@@ -55,7 +57,12 @@ export function TransactionSheet({
 
   // React to each save result
   useEffect(() => {
-    if (!state?.ok) return;
+    if (!state) return;
+    if (!state.ok) {
+      if (state.error) toast(state.error, "error");
+      return;
+    }
+    toast(initial ? "Changes saved" : state.keep?.type === "INCOME" ? "Income added" : "Expense added");
     if (state.intent === "another" && !initial) {
       setSavedCount((c) => c + 1);
       if (state.keep) {
@@ -181,23 +188,7 @@ export function TransactionSheet({
               {initial && <input type="hidden" name="id" value={initial.id} />}
               <input type="hidden" name="type" value={type} />
 
-              <div role="group" aria-label="Transaction type" className="grid grid-cols-2 rounded-xl bg-neutral-100 p-1">
-                {(["EXPENSE", "INCOME"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={type === t}
-                    onClick={() => setType(t)}
-                    className={cn(
-                      "h-10 rounded-lg text-sm font-medium",
-                      type === t ? "bg-white shadow-sm" : "text-neutral-600",
-                      type === t && (t === "EXPENSE" ? "text-expense" : "text-income"),
-                    )}
-                  >
-                    {t === "EXPENSE" ? "Expense" : "Income"}
-                  </button>
-                ))}
-              </div>
+              <TypeToggle value={type} onChange={setType} />
 
               <Field label="Amount" error={err("amount")}>
                 <div className="flex h-13 items-center rounded-lg border border-neutral-300 px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">

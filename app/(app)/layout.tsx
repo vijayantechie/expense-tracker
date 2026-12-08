@@ -7,6 +7,8 @@ import { processDueRecurring } from "@/lib/recurring-runner";
 import { formatDistanceToNow } from "date-fns";
 import { AppHeader } from "@/components/app/app-header";
 import { BottomNav, NavLinks } from "@/components/app/nav";
+import { SidebarTooltip } from "@/components/app/sidebar-tooltip";
+import { Toaster } from "@/components/toast";
 import { Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui";
 import { LockGate } from "@/components/app-lock/lock-gate";
@@ -35,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="sidebar-logo px-2">
               <Logo subtitle="Personal finance" />
             </div>
-            <Link href="/transactions?new=1" title="Add Transaction" className={buttonClass("primary", "sidebar-item h-11 w-full")}>
+            <Link href="/transactions?new=1" data-tip="Add Transaction" aria-label="Add Transaction" className={buttonClass("primary", "sidebar-item h-11 w-full")}>
               <Plus size={16} className="shrink-0" aria-hidden /> <span className="sidebar-label">Add Transaction</span>
             </Link>
             <NavLinks />
@@ -56,6 +58,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
 
           <BottomNav />
+          <SidebarTooltip />
+          <Toaster />
         </div>
       </LockGate>
     </>

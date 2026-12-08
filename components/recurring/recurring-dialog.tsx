@@ -5,6 +5,7 @@ import { Pencil, Plus } from "lucide-react";
 import { saveRecurring } from "@/actions/recurring";
 import { Modal } from "@/components/modal";
 import { Button, Field, Input, Select, buttonClass, cn } from "@/components/ui";
+import { TypeToggle } from "@/components/type-toggle";
 
 type Freq = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 type Mode = "AUTO" | "REMIND";
@@ -89,23 +90,7 @@ export function RecurringDialog({
             </p>
           )}
 
-          <div role="group" aria-label="Type" className="grid grid-cols-2 rounded-xl bg-neutral-100 p-1">
-            {(["EXPENSE", "INCOME"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={type === t}
-                onClick={() => setType(t)}
-                className={cn(
-                  "h-10 rounded-lg text-sm font-medium",
-                  type === t ? "bg-white shadow-sm" : "text-neutral-600",
-                  type === t && (t === "EXPENSE" ? "text-expense" : "text-income"),
-                )}
-              >
-                {t === "EXPENSE" ? "Payment" : "Income"}
-              </button>
-            ))}
-          </div>
+          <TypeToggle value={type} onChange={setType} expenseLabel="Payment" label="Type" />
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Name" error={err("name")}>

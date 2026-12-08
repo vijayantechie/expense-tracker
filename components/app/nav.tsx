@@ -46,7 +46,8 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           href={href}
           onClick={onNavigate}
           aria-current={isActive(href) ? "page" : undefined}
-          title={label}
+          data-tip={label}
+          aria-label={label}
           className={cn(
             "sidebar-item flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm whitespace-nowrap",
             isActive(href) ? "bg-neutral-200/70 font-medium text-neutral-950" : "text-neutral-600 hover:bg-neutral-100",
